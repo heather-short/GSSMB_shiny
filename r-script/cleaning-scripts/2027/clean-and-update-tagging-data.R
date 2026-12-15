@@ -9,12 +9,12 @@ library(lubridate)
 
 # -------------------------------------------------------------------------------
 # read in data
-hist = read_csv("clean-data/tagging/2024-2026/historical_tagging_data.csv",
+hist = read_csv("clean-data/tagging/2027/tagging_data_updated_wy2027_block1a.csv",
                 col_types = cols(anesthetic_time_mmss = col_character(),
                                     surgery_time_mmss = col_character(),
                                     recovery_time_mmss = col_character()))
 
-current = read_csv("clean-data/tagging/2027/test_tagging_data_updated_11.12.2026.csv", # update csv name
+current = read_csv("raw-data/tagging/2027/tagging_block_1B_2027.csv", # update csv name
                    col_types = cols(anesthetic_time_mmss = col_character(),
                                     surgery_time_mmss = col_character(),
                                     recovery_time_mmss = col_character()))
@@ -74,7 +74,7 @@ current_clean = current %>%
               month = factor(month, levels = c("Dec", "Jan", "Feb", "Mar", "Apr", "May",
                                                 "Jun", "Jul", "Aug", "Sep", "Oct", "Nov")),
 
-              block = as.factor("Block 1A"), # make sure to change block id!!
+              block = as.factor("Block 1B"), # make sure to change block id!!
 
               # create new columns converting mm:ss to sec
               anesthetic_time_sec = period_to_seconds(ms(anesthetic_time_mmss)), 
@@ -82,7 +82,8 @@ current_clean = current %>%
               recovery_time_sec = period_to_seconds(ms(recovery_time_mmss)),
 
               # create a new column for release id
-              release_id = paste((date + 1), release_container_id),
+             # release_id = paste((date + 1), release_container_id),
+              release_id = paste(block, release_container_id),
 
               # change all empty cells to NA and then take NAs out of comment columns
               across(where(is.character), ~na_if(., "")),
@@ -104,15 +105,18 @@ tagging_data = bind_rows(hist_clean, current_clean)
 
 # -------------------------------------------------------------------------------
 # write to csv in gssmb_shiny
-write_csv(tagging_data, "clean-data/tagging/2027/tagging_data_updated_11.12.2026.csv")
+write_csv(tagging_data, "clean-data/tagging/2027/tagging_data_updated_wy2027_block1-all.csv")
 
 # -------------------------------------------------------------------------------
 # write to .rds to keep data types in tact for app
-saveRDS(tagging_data, "clean-data/tagging/2027/tagging_data_updated_11.12.2026.rds")
+saveRDS(tagging_data, "clean-data/tagging/2027/tagging_data_updated_wy2027_block1-all.rds")
 
 # add to for-app folder
-saveRDS(tagging_data, "for-app/tagging_data_updated_11.12.2026.rds")
+saveRDS(tagging_data, "for-app/tagging_data_updated_wy2027_block1-all.rds")
 
 # -------------------------------------------------------------------------------
 # add directly to gssmb-shiny-app data folder
-saveRDS(hist_clean, "C:/Users/Hbell/Projects/gssmb-shiny-app/data/tagging_data_updated_11.13.2026.rds")
+saveRDS(tagging_data, "C:/Users/Hbell/Projects/gssmb-shiny-app/data/tagging_data_updated_wy2027_block1-all.rds")
+
+
+

@@ -9,9 +9,12 @@ library(lubridate)
 
 # -------------------------------------------------------------------------------
 # read in data
-hist = readRDS("clean-data/releases/2024-2026/historical_release_data.rds")
+#hist = readRDS("clean-data/releases/2024-2026/historical_release_data.rds")
+hist = readRDS("clean-data/releases/2027/release_data_updated_12.7.2026.rds")
 
-current = read_csv("raw-data/releases/2027/release_blockAA_test.csv") # update csv name when making updates
+
+current = read_csv("raw-data/releases/2027/releases_block_1B_2027.csv",
+                   col_types = cols(release_time = col_character())) # update csv name when making updates
 
 # -------------------------------------------------------------------------------
 # format historical data
@@ -48,7 +51,9 @@ current_clean = current %>%
         # mutate data types
         mutate(release_date = mdy(date),
                crew = as.character(crew),
-               release_container_id = as.character(container_id),
+              # release_container_id = as.factor(paste0("RT-", as.character(container_id))),
+              release_container_id = factor(paste0("RT-", container_id),
+                                     levels = paste0("RT-", 1:24)),
                release_time = as.character(release_time),
                fish_released = as.integer(number_fish_released),
                morts = as.integer(number_morts),
@@ -62,12 +67,12 @@ current_clean = current %>%
               water_year = as.factor(2027), 
               species = as.factor("Chinook Salmon"),
               run = as.factor("late-fall"), # make sure to change this for fall run fish
-              month = as.character(month(date, label = TRUE)), 
-              month = factor(month, levels = c("Dec", "Jan", "Feb", "Mar", "Apr", "May",
-                                                "Jun", "Jul", "Aug", "Sep", "Oct", "Nov")),
+              #month = as.character(month(date, label = TRUE)), 
+              #month = factor(month, levels = c("Dec", "Jan", "Feb", "Mar", "Apr", "May",
+                                                #"Jun", "Jul", "Aug", "Sep", "Oct", "Nov")),
 
               # create a new column for block
-              block = as.factor("Block 1A"), # make sure to change block id!!
+              block = as.factor("Block 1B"), # make sure to change block id!!
 
               # create a new column for release id
               release_id = paste(block, release_container_id),
@@ -81,7 +86,9 @@ current_clean = current %>%
               qaqc_comments = replace_na(qaqc_comments, "")) %>% 
   
         # rearrange by date and vial to get back to tagging order
-        arrange(date, release_id) %>% 
+        #arrange(date, release_id) %>% 
+        # rearrange by date and vial to get back to tagging order
+        arrange(release_date, release_container_id) %>%
   
         # select columns to include - also rearranges the order of the columns
         select(water_year, species, run, release_date, release_time, release_datetime, release_container_id, release_id, 
@@ -93,18 +100,17 @@ release_data = bind_rows(hist_clean, current_clean)
 
 # -------------------------------------------------------------------------------
 # write to csv
-write_csv(release_data, "clean-data/releases/2027/release_data_updated_mm.dd.yy.csv")
+write_csv(release_data, "clean-data/releases/2027/release_data_updated_12.14.2026.csv")
 
 # write to .rds to keep data types in tact
-saveRDS(release_data, "clean-data/releases/2027/release_data_updated_mm.dd.yy.rds")
+saveRDS(release_data, "clean-data/releases/2027/release_data_updated_12.14.2026.rds")
 
 # add to for-app
-saveRDS(release_data, "for-app/release_data_updated_mm.dd.yy.rds")
+saveRDS(release_data, "for-app/release_data_updated_12.14.2026.rds")
 
-# -------------------------------------------------------------------------------
-write_csv(hist_clean, "clean-data/releases/2027/release_data_updated_11.13.2026.csv")
-saveRDS(hist_clean, "clean-data/releases/2027/release_data_updated_11.13.2026.rds")
+# save directly to gssmb-shiny-app
+saveRDS(release_data, "C:/Users/Hbell/Projects/gssmb-shiny-app/data/release_data_updated_12.14.2026.rds")
 
-saveRDS(hist_clean, "C:/Users/Hbell/Projects/gssmb-shiny-app/data/release_data_updated_11.13.2026.rds")
+
 
 

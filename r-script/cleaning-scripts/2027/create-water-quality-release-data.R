@@ -7,14 +7,22 @@ library(tidyverse)
 library(lunar)
 library(dataRetrieval)
 
+# -------------------------------------------------------------------------------
+# read in historical release_water_quality_summary
+hist = readRDS("clean-data/releases/2024-2026/historical_release_water_quality_summary.rds")
+
 # read in release data
-release = readRDS("clean-data/releases/2027/release_data_updated_mm.dd.yy.rds")
+release = readRDS("clean-data/releases/2027/release_data_updated_12.14.2026.rds")
 
 release = release %>% 
-  # add in lunar phase
-  mutate(lunar_phase = lunar.phase(release_datetime, name = TRUE),  
+
+  mutate(# format as datetime
+         release_datetime = ymd_hms(release_datetime),
+         # add in lunar phase
+         lunar_phase = lunar.phase(release_datetime, name = TRUE),  
          # add new column datetime that rounds release_datetime to the nearest 15 min
-         datetime = ceiling_date(release_datetime, "15 minutes")) %>% 
+         datetime = ceiling_date(release_datetime, "15 minutes"), 
+         fish_released = as.character(fish_released)) %>% 
   
   # select columns to include in final data frame
   select(datetime, water_year, species, run, release_datetime, release_date, release_time, lunar_phase, release_id, fish_released, block)
@@ -57,7 +65,7 @@ get_USGS_data <- function(monitoring_location_id, parameter_code, start_date, en
 # run function -------------------------------------------------------------------------------
 # set start and end dates
 start_date = "2026-11-01"
-end_date = "2026-11-13"
+end_date = "2026-12-15"
 
 # create df -- you should not need to edit this
 usgs_download = stations_parameters %>% 
@@ -76,6 +84,8 @@ usgs_download = usgs_download %>%
 
 # clean up df
 usgs_download_clean = usgs_download %>% 
+  arrange(time) %>% 
+  distinct(parameter_code, time, .keep_all = TRUE) %>% 
   mutate(downloaded_from = "USGS", # makes a new column to show that this data was downloaded from USGS
          
          # edit this to reflect the dates you chose
@@ -122,20 +132,26 @@ summary = merged %>%
   spread(key = value_type, value = value) %>% 
   
   # mutate data types and rearrange rel_id levels to be in numerical order
-  mutate(rel_id = factor(rel_id, levels = c("RT-1", "RT-2", "RT-3", "RT-4", "RT-5", "RT-6", 
-                                            "RT-7", "RT-8", "RT-9", "RT-10", "RT-11", "RT-12",
-                                            "RT-13", "RT-14", "RT-15", "RT-16", "RT-17", "RT-18", 
-                                            "RT-19", "RT-20", "RT-21", "RT-22", "RT-23", "RT-24", "point_rel")))
+  mutate(rel_id = factor(rel_id, levels = c(paste0("RT-", 1:24), "point_rel"))) %>%
+  
+  arrange(rel_id)
+
+# -------------------------------------------------------------------------------
+# bind historical and current data 
+summary_rbind = rbind(hist, summary) %>% 
+  arrange(release_date, rel_id)
 
 # -------------------------------------------------------------------------------
 # write to csv
-write_csv(summary, "clean-data/releases/historical_release_water_quality_summary.csv")
+write_csv(summary_rbind, "clean-data/releases/2027/release_water_quality_summary_updated_12.14.2026.csv")
 
 # write to rds
-saveRDS(summary, "clean-data/releases/historical_release_water_quality_summary.rds")
+saveRDS(summary_rbind, "clean-data/releases/2027/release_water_quality_summary_updated_12.14.2026")
 
 # add to for-app
-saveRDS(summary, "for-app/historical_release_water_quality_summary.rds")
+saveRDS(summary_rbind, "for-app/release_water_quality_summary_updated_12.14.2026")
 
+# save directly to gssmb-shiny-app
+saveRDS(summary_rbind, "C:/Users/Hbell/Projects/gssmb-shiny-app/data/release_water_quality_summary_updated_12.14.2026.rds")
 
 
