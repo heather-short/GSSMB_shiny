@@ -50,7 +50,7 @@ get_USGS_data <- function(monitoring_location_id, parameter_code, start_date, en
 # run function -------------------------------------------------------------------------------
 # set start and end dates
 start_date = "2026-11-01"
-end_date = "2026-12-15"
+end_date = "2026-12-30"
 
 # create df -- you should not need to edit this
 usgs_download = stations_parameters %>% 
@@ -94,10 +94,10 @@ merged = rbind(hist, usgs_download_clean)
 # -------------------------------------------------------------------------------
 # save data to files
 # write to csv
-write_csv(merged, "clean-data/water-quality/2027/water_quality_data_updated_12.14.2026.csv")
+write_csv(merged, "clean-data/water-quality/2027/water_quality_data_updated_12.29.2026.csv")
 
 # write to rds
-saveRDS(merged, "clean-data/water-quality/2027/water_quality_data_updated_12.14.2026.rds")
+saveRDS(merged, "clean-data/water-quality/2027/water_quality_data_updated_12.29.2026.rds")
 
 # save directly to gssmb-shiny-app
-saveRDS(merged, "C:/Users/Hbell/Projects/gssmb-shiny-app/data/water_quality_data_updated_12.14.2026.rds")
+saveRDS(merged, "C:/Users/Hbell/Projects/gssmb-shiny-app/data/water_quality_data_updated_12.29.2026.rds")
